@@ -1,0 +1,82 @@
+{
+  "asset": {
+    "version": "2.0",
+    "generator": "convert_stl.py"
+  },
+  "scene": 0,
+  "scenes": [
+    {
+      "nodes": [
+        0
+      ]
+    }
+  ],
+  "nodes": [
+    {
+      "mesh": 0
+    }
+  ],
+  "meshes": [
+    {
+      "primitives": [
+        {
+          "attributes": {
+            "POSITION": 0
+          },
+          "indices": 1,
+          "mode": 4
+        }
+      ]
+    }
+  ],
+  "accessors": [
+    {
+      "bufferView": 0,
+      "byteOffset": 0,
+      "componentType": 5126,
+      "count": 735684,
+      "type": "VEC3",
+      "max": [
+        42.0,
+        29.50015640258789,
+        181.6195068359375
+      ],
+      "min": [
+        -40.0,
+        -32.500003814697266,
+        0.0
+      ]
+    },
+    {
+      "bufferView": 1,
+      "byteOffset": 0,
+      "componentType": 5125,
+      "count": 735684,
+      "type": "SCALAR",
+      "max": [
+        735683
+      ],
+      "min": [
+        0
+      ]
+    }
+  ],
+  "bufferViews": [
+    {
+      "buffer": 0,
+      "byteOffset": 0,
+      "byteLength": 8828208
+    },
+    {
+      "buffer": 0,
+      "byteOffset": 8828208,
+      "byteLength": 2942736
+    }
+  ],
+  "buffers": [
+    {
+      "uri": "ratto_di_proserpina.bin",
+      "byteLength": 11770944
+    }
+  ]
+}

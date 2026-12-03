@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>EROSIONE // OCCHIO — Installazione Artistica</title>
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+  <!-- Viewport WebGL a pieno schermo -->
+  <div id="stageWrap">
+    <canvas id="stage"></canvas>
+    <div id="dropOverlay" class="drop-overlay">
+      <div class="drop-box">RILASCIA QUI UN MODELLO .STL PER SGRETOLARLO</div>
+    </div>
+  </div>
+
+  <!-- Vignetta & scanlines discrete -->
+  <div class="vignette"></div>
+
+  <!-- HUD Minimale in alto (sempre visibile in galleria) -->
+  <header class="hud-top">
+    <div class="hud-brand">
+      <div class="eye-sensor" id="eyeSensor" title="Sensore OCCHIO">
+        <div class="eye-sclera"></div>
+        <div class="eye-iris" id="eyeIris"></div>
+        <div class="eye-pupil" id="eyePupil"></div>
+      </div>
+      <div>
+        <div class="hud-title">EROSIONE <span class="sep">//</span> OCCHIO</div>
+        <div class="hud-sub" id="hudStatusText">IN ASCOLTO PRESENZE WI-FI</div>
+      </div>
+    </div>
+
+    <div class="hud-metrics">
+      <div class="metric">
+        <span class="metric-label">PRESENZE</span>
+        <span class="metric-val red" id="hudPeople">0</span>
+      </div>
+      <div class="metric">
+        <span class="metric-label">INTEGRITÀ</span>
+        <span class="metric-val" id="hudIntegrity">100%</span>
+      </div>
+      <div class="metric">
+        <span class="metric-label">FRAMMENTI</span>
+        <span class="metric-val cyan" id="hudChunks">0 / 0</span>
+      </div>
+    </div>
+
+    <div class="hud-actions">
+      <button id="btnAudio" class="icon-btn" title="Attiva/Disattiva audio pietra">Audio OFF</button>
+      <button id="btnTogglePanel" class="icon-btn" title="Mostra/Nascondi controlli (H)">Mostra (H)</button>
+      <button id="btnFullscreen" class="icon-btn" title="Schermo intero">⛶</button>
+    </div>
+  </header>
+
+  <!-- Feed telecamera nascosto per rilevamento movimento locale -->
+  <video id="camVideo" playsinline muted style="display:none;"></video>
+  <canvas id="camCanvas" width="64" height="48" style="display:none;"></canvas>
+
+  <!-- Pannello di regia artistica -->
+  <aside id="controlPanel" class="panel">
+    <div class="panel-section">
+      <div class="panel-label">SCULTURA</div>
+      <div class="seg-group" id="sculptureSelector">
+        <button class="seg active" data-sculpture="camera">Telecamera</button>
+        <button class="seg" data-sculpture="proserpina">Ratto di Proserpina</button>
+        <button class="seg" data-sculpture="monolith">Monolite</button>
+      </div>
+      <label class="file-btn">
+        Carica .STL personalizzato
+        <input type="file" id="stlInput" accept=".stl">
+      </label>
+    </div>
+
+    <div class="panel-section">
+      <div class="panel-label">RILEVAMENTO PERSONE</div>
+      <div class="seg-group" id="sensorSelector">
+        <button class="seg active" data-sensor="wifi">Wi-Fi ARP</button>
+        <button class="seg" data-sensor="webcam">Webcam</button>
+        <button class="seg" data-sensor="hybrid">Ibrido</button>
+        <button class="seg" data-sensor="manual">Solo Test</button>
+      </div>
+      <div class="cam-preview-wrap" id="camPreviewWrap">
+        <canvas id="camPreview" width="192" height="108"></canvas>
+        <span class="cam-badge" id="camBadge">MOVIMENTO: 0%</span>
+      </div>
+      <div class="select-row">
+        <label for="triggerRule">Reazione Wi-Fi</label>
+        <select id="triggerRule">
+          <option value="presence">Presenza + Nuovi arrivi</option>
+          <option value="arrivals">Solo nuovi arrivi</option>
+        </select>
+      </div>
+      <div class="select-row">
+        <label for="cycleRule">Dopo il crollo</label>
+        <select id="cycleRule">
+          <option value="auto">Rigenera nel silenzio</option>
+          <option value="ruins">Resta in rovine</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="panel-section">
+      <div class="panel-label">AZIONI DI SCENA</div>
+      <div class="action-grid">
+        <button id="btnDetectPerson" class="btn danger">+ Rileva Persona</button>
+        <button id="btnShockwave" class="btn warn">Onda d'Urto</button>
+        <button id="btnScanNow" class="btn">Scansiona Wi-Fi</button>
+        <button id="btnRebuild" class="btn cyan">Ricostruisci</button>
+      </div>
+    </div>
+
+    <div class="panel-section log-section">
+      <div class="panel-label">REGISTRO RILEVAMENTI (<span id="subnetLabel">—</span>)</div>
+      <ul id="eventLog" class="event-log"></ul>
+    </div>
+  </aside>
+
+  <!-- Suggerimento discreto in basso -->
+  <footer class="hud-bottom" id="hudBottom">
+    <span>Trascina per ruotare &bull; Rotella per zoom &bull; <kbd>Spazio</kbd> simula persona &bull; <kbd>R</kbd> ricostruisci &bull; <kbd>H</kbd> modalità mostra</span>
+  </footer>
+
+  <script src="/vendor/three.min.js"></script>
+  <script src="/sculptures.js"></script>
+  <script src="/shatter.js"></script>
+  <script src="/audio.js"></script>
+  <script src="/app.js"></script>
+</body>
+</html>

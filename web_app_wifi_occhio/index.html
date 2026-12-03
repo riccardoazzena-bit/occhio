@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>OCCHIO — Rete di Sorveglianza</title>
+<link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+<!-- Toast -->
+<div id="toast" class="toast"></div>
+
+<!-- Header -->
+<header class="bar">
+  <div class="brand">
+    <div class="eye-wrap" id="eyeWrap" title="OCCHIO">
+      <div class="sclera"></div>
+      <div class="iris"></div>
+      <div class="pupil" id="pupil"></div>
+      <div class="glare"></div>
+    </div>
+    <div>
+      <div class="title">OCCHIO</div>
+      <div class="subtitle">Rete di sorveglianza &bull; monitoraggio dispositivi</div>
+    </div>
+  </div>
+  <div class="status-row">
+    <div class="sys-indicator" id="sysIndicator">
+      <span class="dot"></span> SISTEMA ATTIVO
+    </div>
+    <div class="clock" id="clock">--:--:--</div>
+  </div>
+</header>
+
+<!-- Nav / filtri -->
+<nav class="nav">
+  <div class="filter-chip active" data-filter="all">Tutti</div>
+  <div class="filter-chip" data-filter="unknown">Sconosciuti</div>
+  <div class="filter-chip" data-filter="Apple">Apple</div>
+  <div class="filter-chip" data-filter="Samsung">Samsung</div>
+  <div class="filter-chip" data-filter="other">Altro</div>
+  <div class="nav-right">
+    <button id="btnScan" class="btn scan-btn">&#9632; Avvia scansione</button>
+    <span class="chip badge" id="chipCount">0 bersagli</span>
+  </div>
+</nav>
+
+<main class="wrap">
+  <!-- Statistiche -->
+  <section class="stats">
+    <div class="stat-card">
+      <div class="stat-label">Bersagli rilevati</div>
+      <div class="stat-value red" id="statTotal">0</div>
+      <div class="stat-note">dispositivi attivi in subnet</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-label">Identità oscurate</div>
+      <div class="stat-value amber" id="statUnknown">0</div>
+      <div class="stat-note">MAC randomizzati o sconosciuti</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-label">Subnet sorvegliata</div>
+      <div class="stat-value cyan" id="statSubnet">—</div>
+      <div class="stat-note" id="statServer">—</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-label">Uptime sistema</div>
+      <div class="stat-value cyan" id="statUptime">00:00:00</div>
+      <div class="stat-note">ultima scansione <span id="statScanTs">—</span></div>
+    </div>
+  </section>
+
+  <!-- Radar / scansione -->
+  <section class="radar-section">
+    <div class="radar-title">SCANSIONE ARP IN TEMPO REALE</div>
+    <div class="radar-wrap">
+      <canvas id="radar" width="300" height="300"></canvas>
+      <div class="radar-overlay">
+        <div class="radar-sweep" id="radarSweep"></div>
+        <div class="radar-hint" id="radarHint">In attesa di attivazione&#8230;</div>
+      </div>
+    </div>
+    <div class="radar-controls">
+      <button id="btnScanRadar" class="btn secondary">Attiva scansione</button>
+      <span class="small">La scansione invia ARP request a tutti gli host della subnet.</span>
+    </div>
+  </section>
+
+  <!-- Dispositivi (card grid) -->
+  <section class="devices-section">
+    <div class="section-header">
+      <h2>DEVICE DETECTED</h2>
+      <span class="count-badge" id="deviceCountBadge">0</span>
+    </div>
+    <div id="emptyState" class="empty-state">
+      <div class="empty-eye">&#128065;</div>
+      <div class="empty-title">Nessun bersaglio rilevato</div>
+      <div class="empty-desc">Attiva la scansione o verifica la connessione di rete.</div>
+    </div>
+    <div id="devicesGrid" class="devices-grid"></div>
+  </section>
+
+  <!-- Tabella dettagli -->
+  <section class="table-section">
+    <div class="section-header">
+      <h2>REGISTRO DETTAGLIATO</h2>
+      <button id="toggleTable" class="btn secondary small-btn">Nascondi tabella</button>
+    </div>
+    <div id="tableWrapper" class="table-wrapper">
+      <table id="tbl">
+        <thead>
+          <tr>
+            <th>IP</th>
+            <th>MAC</th>
+            <th>Produttore</th>
+            <th>Prima vista</th>
+            <th>Ultima vista</th>
+            <th>Avvistamenti</th>
+            <th>Stato</th>
+            <th>Azione</th>
+          </tr>
+        </thead>
+        <tbody id="tbody"></tbody>
+      </table>
+    </div>
+    <p class="hint">
+      Nota: su reti accademiche (es. "Docenti ") l'isolamento client può impedire
+      le risposte ARP tra dispositivi. Alcuni telefoni con MAC randomizzato
+      risulteranno come "Sconosciuto".
+    </p>
+  </section>
+</main>
+
+<footer class="footer">
+  OCCHIO &mdash; Sorveglianza di rete locale &bull; Nessun dato viene inviato a server esterni &bull; v2.0
+</footer>
+
+<script src="/app.js"></script>
+</body>
+</html>
