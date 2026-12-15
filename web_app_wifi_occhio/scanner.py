@@ -6,12 +6,15 @@ prima/ultima visita per dispositivo e espone info di rete del server.
 """
 
 import ipaddress
+import platform
 import re
 import subprocess
 import threading
 import time
 import socket
 from concurrent.futures import ThreadPoolExecutor
+
+IS_WINDOWS = platform.system() == "Windows"
 
 
 # OUI (primi 3 byte MAC) -> produttore
@@ -167,8 +170,60 @@ def _parse_netmask(raw_ifconfig):
     return ""
 
 
+def _looks_like_mask(value):
+    """True se la stringa è una netmask IPv4 contigua (es. 255.255.255.0)."""
+    try:
+        n = int(ipaddress.IPv4Address(value))
+    except ValueError:
+        return False
+    inverted = (~n) & 0xFFFFFFFF
+    return (inverted & (inverted + 1)) == 0
+
+
+def _windows_interface_info():
+    """IP locale, netmask e MAC dell'interfaccia attiva su Windows."""
+    try:
+        s = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
+        s.connect(("8.8.8.8", 80))
+        ip = s.getsockname()[0]
+        s.close()
+    except Exception:
+        return "", None, None, None, ""
+    if not ip or ip.startswith("127."):
+        return "", None, None, None, ""
+
+    mask = ""
+    raw = _run_args(["ipconfig"], timeout=6)
+    for block in re.split(r"\r?\n\s*\r?\n", raw):
+        if ip not in block:
+            continue
+        for cand in re.findall(r"\b(?:\d{1,3}\.){3}\d{1,3}\b", block):
+            if cand != ip and _looks_like_mask(cand):
+                mask = cand
+                break
+        if mask:
+            break
+
+    try:
+        net = ipaddress.IPv4Network(f"{ip}/{mask}", strict=False)
+    except ValueError:
+        net = ipaddress.IPv4Network(f"{ip}/24", strict=False)
+    mask = str(net.netmask)
+
+    own_mac = ""
+    for other_ip, mac in arp_table().items():
+        if other_ip == ip:
+            own_mac = mac
+            break
+
+    return "Wi-Fi/Ethernet", ip, mask, net, own_mac
+
+
 def _active_interface_info():
     """Rileva interfaccia attiva (en1, en0, ...), IP locale, netmask, network e MAC."""
+    if IS_WINDOWS:
+        return _windows_interface_info()
+
     candidates = ["en1", "en0", "en2", "en3", "en4", "bridge0"]
     route_out = _run_args(["route", "-n", "get", "default"])
     m_if = re.search(r"interface:\s*(\S+)", route_out)
@@ -249,10 +304,15 @@ def vendor(mac):
 
 
 def arp_table():
-    out = _run_args(["arp", "-a", "-n"], timeout=5)
+    if IS_WINDOWS:
+        out = _run_args(["arp", "-a"], timeout=5)
+        pattern = r"^\s*(\d+\.\d+\.\d+\.\d+)\s+([0-9A-Fa-f]{2}(?:-[0-9A-Fa-f]{2}){5})\s+\S"
+    else:
+        out = _run_args(["arp", "-a", "-n"], timeout=5)
+        pattern = r"\(?(\d+\.\d+\.\d+\.\d+)\)?\s+at\s+([0-9A-Fa-f:-]{11,17})\s+on\b"
     res = {}
     for line in out.splitlines():
-        m = re.search(r"\(?(\d+\.\d+\.\d+\.\d+)\)?\s+at\s+([0-9A-Fa-f:-]{11,17})\s+on\b", line)
+        m = re.search(pattern, line)
         if not m:
             continue
         ip = m.group(1)
@@ -290,9 +350,13 @@ tracker = DeviceTracker()
 
 
 def _ping_host(ip):
+    if IS_WINDOWS:
+        cmd = ["ping", "-n", "1", "-w", "400", ip]
+    else:
+        cmd = ["ping", "-c", "1", "-W", "400", ip]
     try:
         subprocess.run(
-            ["ping", "-c", "1", "-W", "400", ip],
+            cmd,
             stdout=subprocess.DEVNULL,
             stderr=subprocess.DEVNULL,
             timeout=2,
