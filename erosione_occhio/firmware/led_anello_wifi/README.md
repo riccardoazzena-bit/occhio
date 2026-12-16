@@ -22,9 +22,16 @@ Apri `led_anello_wifi.ino` e controlla queste costanti:
 | `NUM_LEDS` | `16` | metti `12` se l'anello ha 12 LED |
 | `POLL_MS` | `2000` | ogni quanto interrogare l'app |
 
-Se l'hotspot dell'iPhone cambia indirizzo al PC, aggiorna `APP_HOST`. Per
-evitarlo, puoi impostare un IP statico al PC nella subnet dell'hotspot
-(es. `172.20.10.3` / `255.255.255.240`).
+Se l'hotspot dell'iPhone cambia indirizzo al PC, non serve modificare
+`APP_HOST`: lo sketch cerca automaticamente il computer nella subnet
+dell'hotspot (`172.20.10.2` … `172.20.10.14`). In alternativa puoi impostare
+un IP statico al PC nella subnet dell'hotspot (es. `172.20.10.3` /
+`255.255.255.240`).
+
+**Nota sicurezza iPhone**: se l'hotspot usa solo **WPA3**, l'ESP8266 (che
+supporta WPA2) non riesce a collegarsi. Nelle impostazioni dell'hotspot su
+iPhone attiva **Massima compatibilità** (usa 2,4 GHz / WPA2) oppure disattiva
+WPA3.
 
 ## 2. Caricamento
 
@@ -78,5 +85,7 @@ esclusi. Quando l'ESP8266 è collegato conta anche lui come un dispositivo.
   `http://172.20.10.3:8005/api/status` si apra.
 - Controlla che `WIFI_SSID` corrisponda esattamente al nome dell'hotspot
   (compreso lo spazio finale) e che la password sia giusta.
-- Dal monitor seriale dell'IDE (115200 baud) vedi i messaggi di connessione
-  e "App non raggiungibile" se il PC non risponde.
+- Dal monitor seriale dell'IDE (115200 baud) vedi i messaggi di connessione,
+  l'IP ottenuto dalla scheda ("Wi-Fi connesso, IP …"), "App trovata su …"
+  quando la scheda scopre il computer, e "App non raggiungibile" se il PC non
+  risponde.

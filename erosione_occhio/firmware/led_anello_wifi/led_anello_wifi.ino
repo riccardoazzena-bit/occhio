@@ -36,8 +36,13 @@
 
 Adafruit_NeoPixel anello(NUM_LEDS, PIN_LED, NEO_GRB + NEO_KHZ800);
 
+// IP corrente del computer: parte da APP_HOST e, se non risponde, viene
+// cercato automaticamente nella subnet dell'hotspot iPhone (172.20.10.2-14)
+String hostApp = APP_HOST;
+
 bool wifiOk = false;
 bool appOk = false;
+bool ipStampato = false;
 int conteggio = 0;
 int conteggioPrec = 0;
 unsigned long ultimoPoll = 0;
@@ -65,16 +70,34 @@ void loop() {
 
   // ---- Wi-Fi ----
   wifiOk = (WiFi.status() == WL_CONNECTED);
-  if (!wifiOk && ora - ultimoTentativoWifi > 5000) {
-    ultimoTentativoWifi = ora;
-    WiFi.disconnect();
-    WiFi.begin(WIFI_SSID, WIFI_PASS);
+  if (!wifiOk) {
+    ipStampato = false;
+    if (ora - ultimoTentativoWifi > 5000) {
+      ultimoTentativoWifi = ora;
+      WiFi.disconnect();
+      WiFi.begin(WIFI_SSID, WIFI_PASS);
+    }
+  } else if (!ipStampato) {
+    ipStampato = true;
+    Serial.print("Wi-Fi connesso, IP ");
+    Serial.println(WiFi.localIP());
   }
 
   // ---- lettura del conteggio dall'app ----
   if (wifiOk && ora - ultimoPoll >= POLL_MS) {
     ultimoPoll = ora;
     int valore = leggiConteggio();
+    if (valore < 0) {
+      // l'hotspot iPhone assegna IP dinamici: se il computer ha cambiato
+      // indirizzo, lo si cerca nella subnet 172.20.10.0/28
+      String nuovo = cercaApp();
+      if (nuovo.length() > 0) {
+        hostApp = nuovo;
+        Serial.print("App trovata su ");
+        Serial.println(hostApp);
+        valore = leggiConteggio();
+      }
+    }
     if (valore >= 0) {
       appOk = true;
       if (valore != conteggio) {
@@ -85,7 +108,7 @@ void loop() {
       }
     } else {
       appOk = false;
-      Serial.println("App non raggiungibile su " APP_HOST ":" "8005");
+      Serial.println("App non raggiungibile");
     }
   }
 
@@ -104,7 +127,7 @@ int leggiConteggio() {
   HTTPClient http;
   http.setTimeout(1500);
 
-  String url = String("http://") + APP_HOST + ":" + APP_PORT + "/api/status";
+  String url = String("http://") + hostApp + ":" + APP_PORT + "/api/status";
   if (!http.begin(client, url)) return -1;
 
   int codice = http.GET();
@@ -119,6 +142,31 @@ int leggiConteggio() {
   int pos = corpo.indexOf("\"count\":");
   if (pos < 0) return -1;
   return corpo.substring(pos + 8).toInt();
+}
+
+// ---------------------------------------------------------------------------
+// ricerca automatica del computer nella subnet dell'hotspot iPhone
+// ---------------------------------------------------------------------------
+
+bool rispondeApp(const String &host) {
+  WiFiClient client;
+  HTTPClient http;
+  http.setTimeout(400);
+  String url = String("http://") + host + ":" + APP_PORT + "/api/ping";
+  if (!http.begin(client, url)) return false;
+  int codice = http.GET();
+  http.end();
+  return codice == 200;
+}
+
+String cercaApp() {
+  String mioIp = WiFi.localIP().toString();
+  for (int ultimo = 2; ultimo <= 14; ultimo++) {
+    String candidato = String("172.20.10.") + ultimo;
+    if (candidato == hostApp || candidato == mioIp) continue;
+    if (rispondeApp(candidato)) return candidato;
+  }
+  return "";
 }
 
 // ---------------------------------------------------------------------------
