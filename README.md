@@ -9,7 +9,11 @@ This repository contains the code and resources for an erosion research project,
   - `index.html` - Web interface
   - `audio.js` - Audio processing components
   - `convert_stl.py` - STL file conversion scripts
+  - `led_bridge.py` - Serial bridge to the WS2812 LED ring (device count)
+  - `firmware/led_anello/` - Arduino firmware for the LED ring
   - `modello_3d/` - 3D modeling components
+    - `prepara_ratto.py` - Prepares the scanned *Ratto di Proserpina* STL files
+    - `genera_proserpina_busto.py` - Fallback procedural bust generator
     - `genera_proserpina.py` - Proserpina generation script
     - `genera_scultura.py` - Sculpture generation script
 
@@ -25,6 +29,21 @@ This project includes:
 - Audio processing for sound-related erosion data
 - Image processing for sculptural analysis
 - WiFi monitoring functionality
+- LED ring (WS2812) driven by the number of connected devices
+
+## LED ring
+
+The Arduino sketch in `erosione_occhio/firmware/led_anello/` lights one LED of
+the ring for each device found on the Wi-Fi network (cyan up to 4, amber up to
+8, red above). The bridge reads `/api/status` from the web app and sends the
+count over USB serial:
+
+```sh
+python erosione_occhio/led_bridge.py --list    # find the COM port
+python erosione_occhio/led_bridge.py          # start the bridge
+```
+
+See `erosione_occhio/firmware/led_anello/README.md` for wiring and details.
 
 ## Getting Started
 
