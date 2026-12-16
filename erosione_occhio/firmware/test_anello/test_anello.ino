@@ -34,15 +34,28 @@ void setup() {
   Serial.begin(115200);
   anello.begin();
   anello.setBrightness(LUMINOSITA);
+  anello.clear();
+  anello.show();
+  Serial.println("Test anello: controllo LED uno per uno");
+}
 
+void loop() {
+  // accende un LED per volta: quelli spenti durante il proprio turno sono
+  // guasti o non raggiunti dalla catena dati
+  for (int i = 0; i < NUM_LEDS; i++) {
+    anello.clear();
+    anello.setPixelColor(i, anello.Color(ROSSO, VERDE, BLU));
+    anello.show();
+    Serial.print("LED ");
+    Serial.println(i);
+    delay(220);
+  }
+
+  // poi tutti insieme
   for (int i = 0; i < NUM_LEDS; i++) {
     anello.setPixelColor(i, anello.Color(ROSSO, VERDE, BLU));
   }
   anello.show();
-
-  Serial.println("Test anello: tutti i LED accesi");
-}
-
-void loop() {
-  // tutti i LED restano accesi
+  Serial.println("Tutti i LED accesi");
+  delay(2500);
 }
