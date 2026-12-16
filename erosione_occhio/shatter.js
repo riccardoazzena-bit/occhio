@@ -10,7 +10,8 @@ window.Shatter = class Shatter {
     const src = geometry.index ? geometry.toNonIndexed() : geometry;
     this.material = material;
     this.floorY = opts.floorY != null ? opts.floorY : -1.1;
-    this.gravity = opts.gravity != null ? opts.gravity : 7.2;
+    // gravità più morbida: i blocchi cadono lentamente invece di schizzare
+    this.gravity = opts.gravity != null ? opts.gravity : 4.0;
     this.group = new THREE.Group();
     this.chunks = [];
     this.targetChunks = opts.chunks || 90;
@@ -127,7 +128,9 @@ window.Shatter = class Shatter {
         broken: false,
         resting: false,
         returnT: 0,
-        delay: 0
+        delay: 0,
+        breakDelay: 0,
+        started: false
       });
     });
   }
@@ -138,7 +141,10 @@ window.Shatter = class Shatter {
 
   get brokenCount() {
     let n = 0;
-    for (let i = 0; i < this.chunks.length; i++) if (this.chunks[i].broken) n++;
+    for (let i = 0; i < this.chunks.length; i++) {
+      const c = this.chunks[i];
+      if (c.broken && c.started) n++;
+    }
     return n;
   }
 
@@ -150,9 +156,12 @@ window.Shatter = class Shatter {
     return this.total ? this.intactCount / this.total : 1;
   }
 
-  /* Rompe fino a n blocchi, partendo da quelli più vicini all'origine. */
-  breakChunks(n, origin, power) {
+  /* Rompe fino a n blocchi, partendo da quelli più vicini all'origine.
+     spread (secondi): i blocchi partono in ordine di distanza, come sabbia
+     che si sgretola piano invece di esplodere tutti insieme. */
+  breakChunks(n, origin, power, spread) {
     power = power || 1;
+    spread = spread != null ? spread : 1.0;
     const src = origin || new THREE.Vector3(0, 0.2, 0);
     const candidates = this.chunks
       .filter((c) => !c.broken)
@@ -163,26 +172,32 @@ window.Shatter = class Shatter {
     for (let i = 0; i < candidates.length && broken < n; i++) {
       const group = candidates[i].c;
       group.broken = true;
+      group.started = false;
       group.resting = false;
       group.returnT = 0;
+      group.breakDelay = (broken / Math.max(1, n)) * spread + Math.random() * 0.12;
       const dir = group.mesh.position.clone().sub(src);
       if (dir.lengthSq() < 1e-5) dir.set(Math.random() - 0.5, Math.random(), Math.random() - 0.5);
       dir.normalize();
-      const speed = (0.9 + Math.random() * 1.5) * power;
-      group.vel.copy(dir).multiplyScalar(speed).add(new THREE.Vector3(0, 0.9 + Math.random() * 1.6, 0));
+      // spinta minima: il crollo è guidato dalla gravità, non dallo scoppio
+      const speed = (0.22 + Math.random() * 0.38) * power;
+      group.vel.copy(dir).multiplyScalar(speed);
+      group.vel.y += 0.12 + Math.random() * 0.3;
       group.spin.set(
-        (Math.random() - 0.5) * 6,
-        (Math.random() - 0.5) * 6,
-        (Math.random() - 0.5) * 6
+        (Math.random() - 0.5) * 1.4,
+        (Math.random() - 0.5) * 1.4,
+        (Math.random() - 0.5) * 1.4
       );
       broken++;
     }
     return broken;
   }
 
-  breakByRatio(ratio, origin, power) {
-    const n = Math.max(1, Math.round(this.intactCount * ratio));
-    return this.breakChunks(n, origin, power);
+  breakByRatio(ratio, origin, power, spread) {
+    // rapportato ai blocchi ancora interi (non a quelli in attesa di staccarsi)
+    const liberi = this.chunks.filter((c) => !c.broken).length;
+    const n = Math.max(1, Math.round(liberi * ratio));
+    return this.breakChunks(n, origin, power, spread);
   }
 
   rebuild(stagger) {
@@ -197,6 +212,8 @@ window.Shatter = class Shatter {
       c.vel.set(0, 0, 0);
       c.spin.set(0, 0, 0);
       c.resting = false;
+      c.breakDelay = 0;
+      c.started = true;
       c.returnT = 0.0001;
       c.delay = Math.random() * s;
     }
@@ -231,6 +248,17 @@ window.Shatter = class Shatter {
 
       if (!c.broken || c.resting) continue;
 
+      // i blocchi non partono tutti insieme: lo sgretolamento è progressivo
+      if (!c.started) {
+        c.breakDelay -= dt;
+        if (c.breakDelay > 0) continue;
+        c.started = true;
+      }
+
+      // attrito: il crollo rallenta e si posa, senza schizzare via
+      const attrito = Math.max(0, 1 - 1.1 * dt);
+      c.vel.x *= attrito;
+      c.vel.z *= attrito;
       c.vel.y -= this.gravity * dt;
       m.position.addScaledVector(c.vel, dt);
       m.rotation.x += c.spin.x * dt;

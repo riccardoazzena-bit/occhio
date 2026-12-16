@@ -213,15 +213,17 @@
   /* ---------------- erosione ---------------- */
   function impact(power, reason) {
     if (!shatter) return;
-    const ratio = clamp(0.075 * power, 0.03, 0.4);
-    shatter.breakByRatio(ratio, new THREE.Vector3(0, 0.15, 0), 1 + power * 0.2);
+    // erosione lenta: pochi blocchi per volta, spinta contenuta
+    const ratio = clamp(0.06 * power, 0.025, 0.3);
+    shatter.breakByRatio(ratio, new THREE.Vector3(0, 0.15, 0), 0.7 + power * 0.15, 1.2);
     if (StoneAudio.isOn()) StoneAudio.crack(power);
     log("Erosione — " + reason, "hit");
   }
 
   function shockwave() {
     if (!shatter) return;
-    shatter.breakByRatio(0.3, new THREE.Vector3(0, 0.1, 0), 2.6);
+    // anche l'onda d'urto ora fa crollare piano, senza esplosione
+    shatter.breakByRatio(0.28, new THREE.Vector3(0, 0.1, 0), 1.2, 1.0);
     if (StoneAudio.isOn()) StoneAudio.boom();
     flash();
     log("Onda d'urto", "hit");
