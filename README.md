@@ -12,6 +12,7 @@ This repository contains the code and resources for an erosion research project,
   - `led_bridge.py` - Serial bridge to the WS2812 LED ring (device count)
   - `firmware/led_anello/` - Arduino firmware for the LED ring (USB serial)
   - `firmware/led_anello_wifi/` - ESP8266 Wi-Fi firmware with light choreography
+  - `firmware/test_anello/` - test sketch that lights all ring LEDs (white)
   - `modello_3d/` - 3D modeling components
     - `prepara_ratto.py` - Prepares the scanned *Ratto di Proserpina* STL files
     - `genera_proserpina_busto.py` - Fallback procedural bust generator
