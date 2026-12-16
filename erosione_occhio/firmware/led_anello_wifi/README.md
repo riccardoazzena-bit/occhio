@@ -22,6 +22,10 @@ Apri `led_anello_wifi.ino` e controlla queste costanti:
 | `NUM_LEDS` | `16` | metti `12` se l'anello ha 12 LED |
 | `POLL_MS` | `2000` | ogni quanto interrogare l'app |
 
+Per non scrivere la password nello sketch (che finisce su GitHub) copia
+`secrets.h.example` in `secrets.h` nella stessa cartella e inserisci lì i
+valori: `secrets.h` è ignorato da git e ha la precedenza sulle costanti sopra.
+
 Se l'hotspot dell'iPhone cambia indirizzo al PC, non serve modificare
 `APP_HOST`: lo sketch cerca automaticamente il computer nella subnet
 dell'hotspot (`172.20.10.2` … `172.20.10.14`). In alternativa puoi impostare

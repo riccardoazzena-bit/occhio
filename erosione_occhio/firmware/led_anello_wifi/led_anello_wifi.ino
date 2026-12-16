@@ -20,17 +20,40 @@
 
 // ---------------------------------------------------------------------------
 // configurazione
+//
+// Se nella stessa cartella esiste `secrets.h` (ignorato da git, non finisce su
+// GitHub) i valori definiti lì hanno la precedenza su questi.
 // ---------------------------------------------------------------------------
 
+#if defined(__has_include)
+#  if __has_include("secrets.h")
+#    include "secrets.h"
+#  endif
+#endif
+
+#ifndef WIFI_SSID
 #define WIFI_SSID "iPhone di Bianca "   // ATTENZIONE: l'hotspot ha uno spazio finale nel nome
-#define WIFI_PASS "LA-TUA-PASSWORD"     // <-- inserisci la password dell'hotspot
+#endif
+#ifndef WIFI_PASS
+#define WIFI_PASS "LA-TUA-PASSWORD"     // <-- inserisci la password dell'hotspot (o in secrets.h)
+#endif
 
+#ifndef APP_HOST
 #define APP_HOST "172.20.10.3"          // IP del computer (ipconfig -> Wi-Fi)
+#endif
+#ifndef APP_PORT
 #define APP_PORT 8005
+#endif
 
+#ifndef PIN_LED
 #define PIN_LED D4                      // pin dati dell'anello (cambia se è su un altro pin)
+#endif
+#ifndef NUM_LEDS
 #define NUM_LEDS 16                     // 16 o 12 a seconda dell'anello
+#endif
+#ifndef POLL_MS
 #define POLL_MS 2000                    // ogni quanto interrogare l'app
+#endif
 
 // ---------------------------------------------------------------------------
 
