@@ -54,6 +54,10 @@ same Wi-Fi network as the computer, polls `http://<PC-IP>:8005/api/status` every
 on new arrivals. Configure SSID, password, PC IP, LED pin and ring size at the
 top of the sketch; see `erosione_occhio/firmware/led_anello_wifi/README.md`.
 
+The count includes only the client devices on the network: the router/hotspot
+(default gateway) and the computer running the app are excluded, so the ESP8266
+itself counts as one device when connected.
+
 ## Getting Started
 
 1. Navigate to the main directory: `cd erosione_occhio`

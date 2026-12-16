@@ -61,6 +61,10 @@ Collegamenti dell'anello:
 I LED accesi hanno un'onda di luce che gira lungo l'anello; quando il numero
 di dispositivi cambia l'aggiornamento è morbido (nessuno sfarfallio).
 
+Il conteggio riguarda solo i **dispositivi client** collegati alla rete: il
+router/hotspot (gateway predefinito) e il computer che esegue l'app sono
+esclusi. Quando l'ESP8266 è collegato conta anche lui come un dispositivo.
+
 ## 4. Se l'ESP8266 non raggiunge l'app
 
 - **Firewall di Windows**: la prima volta Windows può aver bloccato Python.

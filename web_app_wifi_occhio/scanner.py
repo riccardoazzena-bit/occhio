@@ -181,18 +181,19 @@ def _looks_like_mask(value):
 
 
 def _windows_interface_info():
-    """IP locale, netmask e MAC dell'interfaccia attiva su Windows."""
+    """IP locale, netmask, MAC e gateway dell'interfaccia attiva su Windows."""
     try:
         s = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
         s.connect(("8.8.8.8", 80))
         ip = s.getsockname()[0]
         s.close()
     except Exception:
-        return "", None, None, None, ""
+        return "", None, None, None, "", ""
     if not ip or ip.startswith("127."):
-        return "", None, None, None, ""
+        return "", None, None, None, "", ""
 
     mask = ""
+    gateway = ""
     raw = _run_args(["ipconfig"], timeout=6)
     for block in re.split(r"\r?\n\s*\r?\n", raw):
         if ip not in block:
@@ -201,6 +202,15 @@ def _windows_interface_info():
             if cand != ip and _looks_like_mask(cand):
                 mask = cand
                 break
+        # il router/hotspot (default gateway) non è un dispositivo collegato.
+        # Su Windows può essere elencato dopo l'IPv6 su una riga successiva.
+        gi = block.find("Gateway predefinito")
+        if gi < 0:
+            gi = block.find("Default Gateway")
+        if gi >= 0:
+            mg = re.search(r"\b(\d{1,3}(?:\.\d{1,3}){3})\b", block[gi:])
+            if mg:
+                gateway = mg.group(1)
         if mask:
             break
 
@@ -216,7 +226,7 @@ def _windows_interface_info():
             own_mac = mac
             break
 
-    return "Wi-Fi/Ethernet", ip, mask, net, own_mac
+    return "Wi-Fi/Ethernet", ip, mask, net, own_mac, gateway
 
 
 def _active_interface_info():
@@ -226,6 +236,10 @@ def _active_interface_info():
 
     candidates = ["en1", "en0", "en2", "en3", "en4", "bridge0"]
     route_out = _run_args(["route", "-n", "get", "default"])
+    gateway = ""
+    m_gw = re.search(r"gateway:\s*(\d+\.\d+\.\d+\.\d+)", route_out)
+    if m_gw:
+        gateway = m_gw.group(1)
     m_if = re.search(r"interface:\s*(\S+)", route_out)
     if m_if:
         iface = m_if.group(1)
@@ -250,7 +264,7 @@ def _active_interface_info():
             mask = str(net.netmask)
         m_mac = re.search(r"ether\s+([0-9a-fA-F:]{11,17})", raw)
         own_mac = _normalize_mac(m_mac.group(1)) if m_mac else ""
-        return iface, ip, mask, net, own_mac
+        return iface, ip, mask, net, own_mac, gateway
 
     # Fallback generico via socket UDP
     try:
@@ -259,32 +273,32 @@ def _active_interface_info():
         ip = s.getsockname()[0]
         s.close()
         net = ipaddress.IPv4Network(f"{ip}/24", strict=False)
-        return "", ip, "255.255.255.0", net, ""
+        return "", ip, "255.255.255.0", net, "", gateway
     except Exception:
-        return "", None, None, None, ""
+        return "", None, None, None, "", ""
 
 
 def get_local_ip():
     """Ritorna l'IP primario del Mac sull'interfaccia attiva."""
-    _, ip, _, _, _ = _active_interface_info()
+    _, ip, _, _, _, _ = _active_interface_info()
     return ip
 
 
 def get_subnet_mask():
-    _, _, mask, _, _ = _active_interface_info()
+    _, _, mask, _, _, _ = _active_interface_info()
     return mask or "255.255.255.0"
 
 
 def get_subnet_hosts():
     """Lista di IP host da scansionare (limite pratico /24)."""
-    iface, ip, mask, net, own_mac = _active_interface_info()
+    iface, ip, mask, net, own_mac, gateway = _active_interface_info()
     if not ip or not net:
         return None
     hosts = [str(h) for h in net.hosts()]
     if len(hosts) > 254:
         sub24 = ipaddress.IPv4Network(f"{ip}/24", strict=False)
         hosts = [str(h) for h in sub24.hosts()]
-    return hosts, ip, mask, net, own_mac, iface
+    return hosts, ip, mask, net, own_mac, iface, gateway
 
 
 def _normalize_mac(mac):
@@ -379,7 +393,7 @@ def scan_network():
             "error": "subnet non rilevata",
         }
 
-    hosts, server_ip, mask, net, own_mac, _ = res
+    hosts, server_ip, mask, net, own_mac, _, gateway = res
 
     with ThreadPoolExecutor(max_workers=64) as pool:
         list(pool.map(_ping_host, hosts))
@@ -394,6 +408,8 @@ def scan_network():
         except ValueError:
             continue
         if own_mac and mac == own_mac:
+            continue
+        if ip == server_ip or (gateway and ip == gateway):
             continue
         tracker.touch(mac, now_str)
         info = tracker.get(mac)
