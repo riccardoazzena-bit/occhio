@@ -348,9 +348,10 @@ html, body {
   padding: 1px 4px;
   background: rgba(255, 255, 255, 0.04);
 }
+/* modalità mostra: solo l'opera, nessuna scritta o controllo */
+body.mostra .hud-top,
 body.mostra .hud-bottom,
 body.mostra .panel { display: none; }
-body.mostra .hud-top { background: none; }
 
 /* ---------- drag & drop ---------- */
 .drop-overlay {

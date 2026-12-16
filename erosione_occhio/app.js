@@ -495,9 +495,10 @@
   });
 
   function togglePanel() {
-    const panel = $("controlPanel");
-    const hidden = panel.classList.toggle("hidden");
-    $("btnTogglePanel").textContent = hidden ? "Mostra (H)" : "Nascondi (H)";
+    // modalità mostra: solo l'opera, senza HUD, pannello e suggerimenti
+    const mostra = document.body.classList.toggle("mostra");
+    $("controlPanel").classList.toggle("hidden", mostra);
+    $("btnTogglePanel").textContent = mostra ? "Mostra (H)" : "Nascondi (H)";
   }
 
   window.addEventListener("keydown", (e) => {
@@ -509,6 +510,8 @@
     } else if (k === "r") {
       rebuildSculpture();
     } else if (k === "h") {
+      togglePanel();
+    } else if (k === "escape" && document.body.classList.contains("mostra")) {
       togglePanel();
     }
   });
