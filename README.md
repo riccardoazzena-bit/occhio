@@ -10,7 +10,8 @@ This repository contains the code and resources for an erosion research project,
   - `audio.js` - Audio processing components
   - `convert_stl.py` - STL file conversion scripts
   - `led_bridge.py` - Serial bridge to the WS2812 LED ring (device count)
-  - `firmware/led_anello/` - Arduino firmware for the LED ring
+  - `firmware/led_anello/` - Arduino firmware for the LED ring (USB serial)
+  - `firmware/led_anello_wifi/` - ESP8266 Wi-Fi firmware with light choreography
   - `modello_3d/` - 3D modeling components
     - `prepara_ratto.py` - Prepares the scanned *Ratto di Proserpina* STL files
     - `genera_proserpina_busto.py` - Fallback procedural bust generator
@@ -44,6 +45,14 @@ python erosione_occhio/led_bridge.py          # start the bridge
 ```
 
 See `erosione_occhio/firmware/led_anello/README.md` for wiring and details.
+
+### Wi-Fi version (ESP8266, no USB cable)
+
+`erosione_occhio/firmware/led_anello_wifi/led_anello_wifi.ino` connects to the
+same Wi-Fi network as the computer, polls `http://<PC-IP>:8005/api/status` every
+2 seconds and lights one LED per device with a rotating light wave and a flash
+on new arrivals. Configure SSID, password, PC IP, LED pin and ring size at the
+top of the sketch; see `erosione_occhio/firmware/led_anello_wifi/README.md`.
 
 ## Getting Started
 
