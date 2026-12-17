@@ -300,6 +300,11 @@ def scan_network():
 
     hosts, server_ip, mask, net, own_mac, _, gateway = res
 
+    # MAC del modulo ESP8266 che pilota l'anello: è il lampione stesso, non una
+    # persona collegata, quindi non deve accendere un LED (altrimenti l'anello
+    # conterebbe sempre sé stesso).
+    escluse = {"40:91:51:4C:D3:F3"}
+
     with ThreadPoolExecutor(max_workers=64) as pool:
         list(pool.map(_ping_host, hosts))
 
@@ -313,6 +318,8 @@ def scan_network():
         except ValueError:
             continue
         if own_mac and mac == own_mac:
+            continue
+        if mac.upper() in escluse:
             continue
         if ip == server_ip or (gateway and ip == gateway):
             continue

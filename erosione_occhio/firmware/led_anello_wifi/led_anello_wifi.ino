@@ -39,7 +39,7 @@
 #endif
 
 #ifndef APP_HOST
-#define APP_HOST "172.20.10.3"          // IP del computer (ipconfig -> Wi-Fi)
+#define APP_HOST "172.20.10.2"          // IP del computer (ipconfig -> Wi-Fi)
 #endif
 #ifndef APP_PORT
 #define APP_PORT 8005

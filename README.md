@@ -56,8 +56,8 @@ on new arrivals. Configure SSID, password, PC IP, LED pin and ring size at the
 top of the sketch; see `erosione_occhio/firmware/led_anello_wifi/README.md`.
 
 The count includes only the client devices on the network: the router/hotspot
-(default gateway) and the computer running the app are excluded, so the ESP8266
-itself counts as one device when connected.
+(default gateway), the computer running the app and the ESP8266 board driving
+the ring are excluded, so the ring lights one LED per other connected device.
 
 ## Getting Started
 
