@@ -62,9 +62,9 @@ Collegamenti dell'anello:
 | Situazione | Anello |
 |---|---|
 | 0 dispositivi | tutti i 16 LED **bianchi** accesi |
-| 1–16 dispositivi | un LED **rosso** per ogni dispositivo collegato (con onda di luce), tutti gli altri LED restano **bianchi** |
+| 1–16 dispositivi | un LED **rosso** per ogni dispositivo collegato: il gruppo di LED rossi **gira lungo l'anello** (un LED ogni 120 ms), tutti gli altri LED restano **bianchi** |
 | Più di 16 dispositivi | tutti i 16 LED rossi |
-| Nuova presenza | breve lampo di luce sul LED rosso appena acceso |
+| Nuova presenza | breve lampo di luce sul gruppo rosso |
 | Wi-Fi assente | LED 0 blu pulsante, gli altri bianchi |
 | Wi-Fi ok, app spenta | LED 0 ambra lampeggiante, gli altri bianchi |
 

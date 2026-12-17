@@ -196,7 +196,8 @@ String cercaApp() {
 // coreografia dell'anello
 // ---------------------------------------------------------------------------
 
-const uint8_t BIANCO = 160;  // luminosità fissa dei LED non assegnati (0-255)
+const uint8_t BIANCO = 160;        // luminosità fissa dei LED non assegnati (0-255)
+const unsigned long ROT_MS = 120;  // ogni quanto il gruppo rosso avanza di un LED
 
 void anima(unsigned long ora) {
   // fase del movimento continuo
@@ -218,15 +219,19 @@ void anima(unsigned long ora) {
     return;
   }
 
-  // Ogni persona/dispositivo collegato = un LED ROSSO (con onda di luce e
-  // lampo sui nuovi arrivi); tutti gli altri LED restano accesi BIANCHI.
+  // Ogni persona/dispositivo collegato = un LED ROSSO; il gruppo di LED rossi
+  // gira lungo l'anello (un LED ogni ROT_MS). Tutti gli altri LED restano
+  // accesi BIANCHI. Lampo sui nuovi arrivi e leggera onda dentro il gruppo.
   int accesi = conteggio;
   if (accesi < 0) accesi = 0;
   if (accesi > NUM_LEDS) accesi = NUM_LEDS;
 
+  int passo = (int)((ora / ROT_MS) % NUM_LEDS);  // posizione del primo LED rosso
+
   for (int i = 0; i < NUM_LEDS; i++) {
-    if (i < accesi) {
-      float onda = 0.7f + 0.3f * sin(fase - i * 0.9f);
+    int rel = (i - passo + NUM_LEDS) % NUM_LEDS;  // 0..accesi-1 = LED rosso
+    if (rel < accesi) {
+      float onda = 0.75f + 0.25f * sin(fase - rel * 1.1f);
       if (lampo > 0) onda = min(1.0f, onda + lampo);
       anello.setPixelColor(i, anello.Color(
           (uint16_t)(255 * onda), 0, 0));
