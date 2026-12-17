@@ -196,6 +196,8 @@ String cercaApp() {
 // coreografia dell'anello
 // ---------------------------------------------------------------------------
 
+const uint8_t BIANCO = 160;  // luminosità fissa dei LED non assegnati (0-255)
+
 void anima(unsigned long ora) {
   // fase del movimento continuo
   float t = ora / 1000.0f;
@@ -203,52 +205,41 @@ void anima(unsigned long ora) {
   if (lampo > 0) lampo = max(0.0f, lampo - 0.04f);
 
   if (!wifiOk) {
-    // nessuna rete: un LED blu che pulsa lentamente
-    uint8_t v = 30 + (uint8_t)(30 * sin(t * 2.0f));
-    pulisciEImposta(1, anello.Color(0, 60, v));
+    // nessuna rete: LED 0 blu pulsante, gli altri restano bianchi
+    bool acceso = ((ora / 1500) % 2) == 0;
+    statoConUnLed(acceso ? anello.Color(0, 60, 200) : anello.Color(BIANCO, BIANCO, BIANCO));
     return;
   }
 
   if (!appOk) {
-    // Wi-Fi ok ma app non raggiungibile: un LED ambra lampeggiante
+    // Wi-Fi ok ma app non raggiungibile: LED 0 ambra lampeggiante, gli altri bianchi
     bool acceso = ((ora / 300) % 2) == 0;
-    pulisciEImposta(1, acceso ? anello.Color(160, 90, 0) : 0);
+    statoConUnLed(acceso ? anello.Color(160, 90, 0) : anello.Color(BIANCO, BIANCO, BIANCO));
     return;
   }
 
+  // Ogni persona/dispositivo collegato = un LED ROSSO (con onda di luce e
+  // lampo sui nuovi arrivi); tutti gli altri LED restano accesi BIANCHI.
   int accesi = conteggio;
   if (accesi < 0) accesi = 0;
   if (accesi > NUM_LEDS) accesi = NUM_LEDS;
 
-  // colore per fascia
-  uint8_t r, g, b;
-  if (accesi <= 4) {
-    r = 0; g = 170; b = 255;        // ciano
-  } else if (accesi <= 8) {
-    r = 255; g = 140; b = 0;        // ambra
-  } else {
-    r = 255; g = 40; b = 20;        // rosso
-  }
-
   for (int i = 0; i < NUM_LEDS; i++) {
     if (i < accesi) {
-      // onda di luce che gira lungo i LED accesi
-      float onda = 0.55f + 0.45f * sin(fase - i * 0.9f);
+      float onda = 0.7f + 0.3f * sin(fase - i * 0.9f);
       if (lampo > 0) onda = min(1.0f, onda + lampo);
       anello.setPixelColor(i, anello.Color(
-          (uint16_t)r * onda,
-          (uint16_t)g * onda,
-          (uint16_t)b * onda));
+          (uint16_t)(255 * onda), 0, 0));
     } else {
-      anello.setPixelColor(i, 0);
+      anello.setPixelColor(i, anello.Color(BIANCO, BIANCO, BIANCO));
     }
   }
   anello.show();
 }
 
-void pulisciEImposta(int quanti, uint32_t colore) {
+void statoConUnLed(uint32_t colore) {
   for (int i = 0; i < NUM_LEDS; i++) {
-    anello.setPixelColor(i, i < quanti ? colore : 0);
+    anello.setPixelColor(i, i == 0 ? colore : anello.Color(BIANCO, BIANCO, BIANCO));
   }
   anello.show();
 }

@@ -51,8 +51,9 @@ See `erosione_occhio/firmware/led_anello/README.md` for wiring and details.
 
 `erosione_occhio/firmware/led_anello_wifi/led_anello_wifi.ino` connects to the
 same Wi-Fi network as the computer, polls `http://<PC-IP>:8005/api/status` every
-2 seconds and lights one LED per device with a rotating light wave and a flash
-on new arrivals. Configure SSID, password, PC IP, LED pin and ring size at the
+2 seconds and lights one **red** LED per connected device while all the other
+LEDs stay **white**, with a light wave on the red LEDs and a flash on new
+arrivals. Configure SSID, password, PC IP, LED pin and ring size at the
 top of the sketch; see `erosione_occhio/firmware/led_anello_wifi/README.md`.
 
 The count includes only the client devices on the network: the router/hotspot
